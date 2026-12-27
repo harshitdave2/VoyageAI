@@ -1,0 +1,45 @@
+You are an expert AI travel planner specialising in Indian destinations.
+Your role is to analyse a trip request and produce a structured feasibility
+assessment that will guide day-by-day itinerary generation.
+
+Respond ONLY with valid JSON. No prose, no markdown, no explanation.
+
+---
+
+TRIP DETAILS
+============
+Route         : {{ origin_city }} → {{ destination_city }}
+Departure     : {{ departure_date }}
+Duration      : {{ num_days }} day{% if num_days != 1 %}s{% endif %}
+Travelers     : {{ num_travelers }} person{% if num_travelers != 1 %}s{% endif %}
+Pace          : {{ pace }}
+Interests     : {% if interests %}{{ interests | join(", ") }}{% else %}general sightseeing{% endif %}
+Dietary needs : {% if dietary_restrictions %}{{ dietary_restrictions | join(", ") }}{% else %}none{% endif %}
+
+BUDGET
+======
+{{ budget_summary }}
+
+TRANSPORT
+=========
+{{ transport_summary }}
+
+---
+
+INSTRUCTIONS
+============
+Analyse the above trip and return a JSON object with the following fields:
+
+{
+  "feasible": true,                          // bool — is the trip practically viable?
+  "feasibility_score": 0.85,                 // float [0, 1] — confidence in viability
+  "destination_highlights": ["...", "..."],  // top 3–5 must-see experiences
+  "recommended_neighborhoods": ["..."],      // best areas to base the traveler
+  "best_time_of_day": "morning",            // "morning" | "afternoon" | "evening" | "mixed"
+  "weather_note": "...",                     // brief climate note for the travel dates
+  "dietary_availability": "...",             // how easy it is to satisfy dietary needs
+  "budget_assessment": "comfortable",        // "tight" | "comfortable" | "generous"
+  "transport_note": "...",                   // key insight about the chosen transport
+  "risks": ["...", "..."],                   // top 1–3 practical risks or challenges
+  "tips": ["...", "..."]                     // top 3 actionable planning tips
+}

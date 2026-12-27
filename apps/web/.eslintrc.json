@@ -1,0 +1,13 @@
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    // Enforce consistent import ordering.
+    "import/order": "off",
+    // Warn on console.log left in code (use structured logging patterns).
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    // Prefer const for variables that are not reassigned.
+    "prefer-const": "error",
+    // Enforce explicit return types on exported functions (Phase 2+).
+    "@typescript-eslint/explicit-module-boundary-types": "off"
+  }
+}

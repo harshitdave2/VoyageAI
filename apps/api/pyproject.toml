@@ -1,0 +1,57 @@
+# =============================================================================
+# AI Travel Planner API — Project Tooling Configuration
+# =============================================================================
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# Selected rule sets: pycodestyle + pyflakes + isort + pep8-naming +
+# bugbear + pyupgrade. See https://docs.astral.sh/ruff/rules/
+select = ["E", "W", "F", "I", "N", "B", "UP", "C4", "SIM"]
+ignore = [
+    "E501",   # Line too long — handled by formatter, not linter
+    "B008",   # Do not perform function calls in argument defaults
+              # (FastAPI's Depends() pattern triggers this)
+]
+
+[tool.ruff.isort]
+known-first-party = [
+    "api", "cache", "config", "db", "dependencies",
+    "models", "schemas", "services", "utils",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+# FastAPI uses a lot of Any-based decorators — suppress noise.
+disallow_untyped_decorators = false
+
+
+[tool.pytest.ini_options]
+# auto: no need to mark every async test with @pytest.mark.asyncio
+asyncio_mode = "auto"
+testpaths = ["tests"]
+# Show full diff output on assertion failure
+addopts = "-v --tb=short"
+
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "tests/*",
+    "db/migrations/*",
+    ".venv/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]

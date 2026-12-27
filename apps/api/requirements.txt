@@ -1,0 +1,49 @@
+# =============================================================================
+# AI Travel Planner API — Python Dependencies
+# =============================================================================
+# Direct dependencies are pinned for Python 3.12.
+# Update regularly and run tests before bumping versions.
+# =============================================================================
+
+# --- Core Framework ---
+fastapi==0.121.3
+python-dotenv==1.2.1
+uvicorn[standard]==0.32.1
+
+# --- Auth ---
+python-jose[cryptography]==3.5.0  # JWT signing & verification
+bcrypt==5.0.0                     # bcrypt password hashing (used directly, no passlib wrapper)
+
+# --- Data Validation ---
+pydantic==2.10.3
+pydantic-settings==2.6.1
+email-validator==2.2.0
+
+# --- Database ---
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+pgvector==0.3.6          # Vector column type for pgvector extension
+
+# --- Cache ---
+redis[hiredis]==5.2.1
+
+# --- Logging ---
+structlog==24.4.0
+
+# --- HTTP (for internal service calls, Phase 2+) ---
+httpx==0.28.1
+
+# --- AI / LLM (Phase 6A+) ---
+openai==1.82.0          # OpenAI async Python SDK
+jinja2==3.1.6           # Jinja2 prompt template rendering
+tiktoken==0.9.0         # Token counting for context-window management
+
+# --- Dev / Testing ---
+pytest==8.3.4
+pytest-asyncio==0.24.0
+pytest-cov==6.0.0
+
+# --- Linting / Formatting (used by pyproject.toml scripts) ---
+ruff==0.8.4
+mypy==1.13.0

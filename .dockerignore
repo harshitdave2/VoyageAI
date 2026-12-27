@@ -1,0 +1,8 @@
+**/node_modules
+**/.next
+**/.env*
+**/.venv
+.git
+**/__pycache__
+**/*.tsbuildinfo
+apps/api

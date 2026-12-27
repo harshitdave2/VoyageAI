@@ -1,0 +1,44 @@
+"""Run against a disposable local dev database. Creates a user and one trip."""
+import json
+import uuid
+from datetime import date, timedelta
+
+import httpx
+
+with httpx.Client(base_url="http://127.0.0.1:8000/api/v1/", timeout=90, trust_env=False) as client:
+    def check(response, expected=200):
+        print(response.request.url.path, response.status_code)
+        if response.status_code != expected:
+            raise RuntimeError(response.text[:400])
+        return response
+
+    health = check(client.get("health")).json()
+    assert health["status"] == "ok", health
+    assert health.get("planner_mode") == "demo", "Only run against the sample planner"
+    credentials = {"email": f"test-{uuid.uuid4().hex}@example.com", "password": f"Trip9{uuid.uuid4().hex}"}
+    check(client.post("auth/register", json={**credentials, "full_name": "Demo Traveller"}), 201)
+    token = check(client.post("auth/login", json=credentials)).json()["access_token"]
+    client.headers["Authorization"] = f"Bearer {token}"
+    check(client.get("auth/me"))
+    payload = dict(origin_city="Delhi", destination_city="Jaipur",
+                   departure_date=str(date.today() + timedelta(days=14)),
+                   num_days=3, total_budget=30000, num_travelers=2,
+                   preferences={"transport_modes": ["train"]})
+    trip = check(client.post("trips", json=payload), 201).json()
+    request = {"trip_id": trip["trip_id"]}
+    stream = check(client.post("generate", json=request))
+    events = [json.loads(line[6:]) for line in stream.iter_lines() if line.startswith("data: ")]
+    print([e["type"] for e in events])
+    assert events[-1]["type"] == "done", events[-1]
+    saved = check(client.get("itinerary/" + events[-1]["itinerary_id"])).json()
+    assert len(saved["day_plans"]) == 3
+    assert saved["outbound_transport"]["selected_option"]["destination"] == "Jaipur"
+    assert float(saved["budget_allocation"]["total_budget"]) == 30000
+    assert saved["generation_meta"]["model"].startswith("mock")
+    check(client.post("generate", json=request), 409)
+    detail = check(client.get("trips/" + trip["trip_id"])).json()
+    assert detail["status"] == "completed"
+    assert detail["itinerary_id"] == saved["itinerary_id"]
+    other = check(client.post("auth/register", json={**credentials, "email": f"other-{uuid.uuid4().hex}@example.com", "full_name": "Other"}), 201)
+    client.headers["Authorization"] = "Bearer " + other.json()["access_token"]
+    check(client.get("itinerary/" + saved["itinerary_id"]), 403)
