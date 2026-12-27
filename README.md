@@ -1,6 +1,39 @@
-# Voyage AI · India travel planner
+# Voyage AI · India travel companion
 
-Plan a route, choose dates and preferences, set a group budget in INR and save a day-by-day itinerary. The web app displays progress while the API builds and saves a plan. See [the engineering review](REVIEW.md) for verification, remaining risks and recommended product work. Earlier reports are in docs/history and describe previous revisions.
+Plan a trip, take it on the road, change the day when plans slip and bring a record home. The original AI itinerary stays intact. Each trip has a separate, private companion stored in PostgreSQL.
+
+## Updating an existing installation
+
+Keep your local .env and database. Back up your database before applying migrations. From the repository root, pull the latest main branch. For native Windows development with the existing Python environment and PostgreSQL and Redis running, use the following commands.
+
+```powershell
+git pull --ff-only origin main
+.\.venv\Scripts\Activate.ps1
+cd apps/api
+python -m alembic upgrade head
+python -m uvicorn main:app --reload --port 8000
+```
+
+In a second terminal run `npm run dev:web` from the root. If you use the ZIP, extract it into a new folder instead of running git pull and follow the fresh setup below. For Compose users, `docker compose up --build` runs the migration. The new revision a69c7fd915ea adds a nullable JSONB column to trips. Downgrading it deletes the companion data.
+
+## Try all four chapters
+
+Sign in at [localhost:3000](http://localhost:3000), plan a three-day Delhi to Jaipur trip in INR and open **Open companion** from My Trips. You can also open it from the trip overview and original itinerary.
+
+| Chapter | Try it |
+| --- | --- |
+| Prepare | Tick Photo ID. Compare group fares and room prices. Shortlist a route and hotel to see a running estimate. |
+| On the go | Choose the day, find the next unvisited stop, open directions, mark stops visited and browse places in the destination. Load the interactive city map and current conditions on demand. |
+| Replan | Shift unfinished activities by 30 minutes, resolve overlapping time slots or edit one stop. A change that would cross midnight needs manual review. Restore individual original stops or remove added ones. |
+| Journal | Enter who paid and the group amount. Review equal shares to the paise. Save a memory, reload the page, then download the updated offline text copy. |
+
+The current day uses India time. Visiting a city outside the catalogue can leave recommendations empty. Times and fares come from sample inventory. The shortlist is an estimate, not a booking or an automatic debit. Check the original plan for duplicate costs, particularly hotels or transport already included as activities. The ledger uses amounts entered by the traveller. Travellers are numbered, and the owning account maintains the ledger.
+
+Map and weather loading requests the destination from OpenStreetMap and Open-Meteo in the browser. Local search and directions open Google Maps. The map is centred on the city, not the device. Live results depend on third-party coverage, connectivity and service terms. Check provider licensing before commercial use. The offline text file contains private notes and expenses. Save a new copy after edits. Changes require a connection and are saved per action. If a second tab has saved a newer version, reload before continuing.
+
+The authenticated GET and PUT routes at `/api/v1/trips/{trip_id}/companion` restrict reads and edits to the trip owner. PUT accepts the book object from GET. A row lock and revision check reject stale writes with HTTP 409. The smoke script checks persistence, day validation, stale writes and account isolation.
+
+The earlier [engineering review](REVIEW.md) records the initial stabilization work. Its feature roadmap predates this update.
 
 ## Quick start with Docker Desktop
 

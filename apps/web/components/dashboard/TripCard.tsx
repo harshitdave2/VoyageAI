@@ -59,7 +59,7 @@ export function TripCard({ trip }: TripCardProps) {
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all hover:shadow-lg hover:ring-1 hover:ring-brand-500/20 group">
       <div className="p-5 flex-1 flex flex-col">
-        {/* Header: Locations & Status */}
+        <div className="trip-strip" aria-hidden="true" />
         <div className="flex justify-between items-start mb-4 gap-4">
           <div>
             <h3 className="text-lg font-bold text-slate-100 line-clamp-1 group-hover:text-brand-400 transition-colors">
@@ -107,9 +107,10 @@ export function TripCard({ trip }: TripCardProps) {
                 : "border border-white/10 bg-surface-800 text-slate-300 hover:bg-surface-700 hover:text-slate-100"
             }`}
           >
-            <span>{actionConfig.icon}</span>
+
             {actionConfig.label}
           </Link>
+          <Link href={`/trips/${trip.id}/companion`} className="compass-link">Open companion ↗</Link>
         </div>
       </div>
     </Card>

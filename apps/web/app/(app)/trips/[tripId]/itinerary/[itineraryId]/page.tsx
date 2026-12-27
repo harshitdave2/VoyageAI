@@ -21,6 +21,7 @@
  */
 
 "use client";
+import Link from "next/link";
 
 import { tripService } from "@/services/trip.service";
 import { useCallback, useRef, useState } from "react";
@@ -169,6 +170,7 @@ export default function ItineraryPage() {
 
         <p className="text-sm text-slate-400">Regenerating creates a separate trip and keeps this plan saved. Transport and costs are estimates.</p>
         {/* Quick stats row */}
+      <Link className="compass-link" href={`/trips/${tripId}/companion`}>Open trip companion · Days, maps, expenses & journal ↗</Link>
         <TripStats trip={trip} itinerary={itinerary} />
 
         {/* Main grid: sidebar + day cards */}

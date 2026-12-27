@@ -39,6 +39,17 @@ with httpx.Client(base_url="http://127.0.0.1:8000/api/v1/", timeout=90, trust_en
     detail = check(client.get("trips/" + trip["trip_id"])).json()
     assert detail["status"] == "completed"
     assert detail["itinerary_id"] == saved["itinerary_id"]
+    path = "trips/" + trip["trip_id"] + "/companion"
+    options = check(client.get(path)).json()
+    assert options["hotels"] and options["places"] and options["routes"]
+    book = options["book"]
+    book["expenses"] = [dict(label="Lunch", category="Food", paise=55050, payer=2, day=1)]
+    saved_book = check(client.put(path, json=book)).json()
+    check(client.put(path, json=book), 409)
+    assert check(client.get(path)).json()["book"] == saved_book
+    check(client.put(path, json={**saved_book, "memories":[dict(day=4, text="Invalid")]}), 422)
     other = check(client.post("auth/register", json={**credentials, "email": f"other-{uuid.uuid4().hex}@example.com", "full_name": "Other"}), 201)
     client.headers["Authorization"] = "Bearer " + other.json()["access_token"]
     check(client.get("itinerary/" + saved["itinerary_id"]), 403)
+    check(client.get(path), 404)
+    check(client.put(path, json=saved_book), 404)

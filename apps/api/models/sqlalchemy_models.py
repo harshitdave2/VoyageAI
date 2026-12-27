@@ -454,6 +454,7 @@ class Trip(UUIDMixin, SoftDeleteMixin, Base):
     failure_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     # ---- Raw input / replay -------------------------------------------------
+    companion: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
     raw_request: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
 
     # ---- Sharing ------------------------------------------------------------

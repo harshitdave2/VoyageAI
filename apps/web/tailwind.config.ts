@@ -20,19 +20,19 @@ const config: Config = {
       // Color Palette — Design System Tokens
       // -----------------------------------------------------------------------
       colors: {
-        // Brand: deep indigo — primary UI chrome, CTAs, focus rings
+        // Brand: sea green — primary UI chrome, CTAs, focus rings
         brand: {
-          50:  "#eef2ff",
-          100: "#e0e7ff",
-          200: "#c7d2fe",
-          300: "#a5b4fc",
-          400: "#818cf8",
-          500: "#6366f1",
-          600: "#4f46e5",
-          700: "#4338ca",
-          800: "#3730a3",
-          900: "#312e81",
-          950: "#1e1b4b",
+          50:  "#effdf9",
+          100: "#cdf6ed",
+          200: "#a4ecdd",
+          300: "#78dece",
+          400: "#58cebb",
+          500: "#23ad9b",
+          600: "#0c786e",
+          700: "#09625b",
+          800: "#124e4c",
+          900: "#133e40",
+          950: "#072d31",
         },
         // Accent: warm amber — highlights, streamed content badges, CTAs
         accent: {
@@ -46,10 +46,10 @@ const config: Config = {
           50:  "#f8fafc",
           100: "#f1f5f9",
           200: "#e2e8f0",
-          700: "#334155",   // added: hover states, active items
-          800: "#1e293b",
-          900: "#0f172a",
-          950: "#020617",
+          700: "#2e5058",   // added: hover states, active items
+          800: "#1b3943",
+          900: "#102933",
+          950: "#081b24",
         },
         // Success: emerald green — saved, confirmed, healthy states
         success: {

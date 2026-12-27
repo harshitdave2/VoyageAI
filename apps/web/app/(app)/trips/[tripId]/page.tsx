@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -126,6 +127,7 @@ export default function TripOverviewPage() {
   return (
     <div className="animate-fade-in py-8 space-y-6">
       <TripHeader trip={trip} />
+      <Link className="compass-link" href={`/trips/${tripId}/companion`}>Open trip companion · Days, maps, expenses & journal ↗</Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main content */}

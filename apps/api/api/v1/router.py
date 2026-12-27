@@ -49,3 +49,6 @@ v1_router.include_router(generate_router, prefix="/generate")
 from api.v1.itinerary import router as itinerary_router
 v1_router.include_router(itinerary_router, prefix="/itinerary")
 
+
+from api.v1.companion import router as companion_router
+v1_router.include_router(companion_router, prefix="/trips")
