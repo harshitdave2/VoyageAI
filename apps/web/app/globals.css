@@ -344,3 +344,85 @@
  .journey .line select {padding:9px}
  .panorama {border-radius:20px}
 }
+
+/* Landmark collection & route builder */
+.guide-row,.city-field li,.stop-count {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.discover h2,.route-guide h2 {font:normal clamp(27px,3vw,36px)/1.1 Georgia,serif;letter-spacing:-.04em;color:#fff8eb}
+.discover a,.route-guide a,.allocation button {color:#92e6cf}
+.discover .guide-row a {font-size:12px}
+.destinations {margin-top:16px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.destinations a {position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:190px;isolation:isolate;border-radius:18px;overflow:hidden;background:#153643;padding:13px}
+.destinations a div,.destinations a:after {position:absolute;inset:0;background-size:cover;background-position:center;z-index:-2;transition:transform .45s}
+.destinations a:after {content:"";z-index:-1;background:linear-gradient(0deg,#041b26ea,transparent 65%)}
+.destinations a:hover div {transform:scale(1.06)}
+.destinations span {border-radius:30px;color:white;background:#071d29c9;padding:5px 11px;font-size:13px;border:1px solid #ffffff42}
+.destinations strong {font:normal 21px/1.08 Georgia,serif;color:white}
+.route-fields {display:grid;gap:18px}
+.route-field {display:flex;align-items:center;gap:12px;position:relative}
+.route-field>span {background:#17403f;border:1px solid #487a78;color:#9eeee1;display:grid;place-items:center;width:28px;height:28px;border-radius:100%;margin-top:22px;font-size:13px}
+.route-field:not(:last-child):before {content:"";position:absolute;left:13px;top:calc(50% + 27px);height:calc(100% - 13px);border-left:1px dashed #567780}
+.city-field {flex:1;position:relative;min-width:0}
+.city-field label {display:block;font-size:13px;margin-bottom:5px;color:#c4d9de}
+.city-field input,.mode-box input {width:100%;padding:12px 14px;border-radius:12px;color:#f2f6fc;background:#0a202d;border:1px solid #345460;color-scheme:dark}
+.city-field input:focus,.mode-box input:focus {outline:2px solid #83dcc4}
+.city-field ul {position:absolute;top:100%;left:0;z-index:15;width:max(100%,205px);margin-top:5px;padding:6px;background:#143240;border-radius:12px;border:1px solid #36525b;box-shadow:0 15px 35px #00131fb3}
+.route-field:focus-within {z-index:20}
+.city-field li {padding:9px;border-radius:8px;cursor:pointer;color:white;font-size:14px}
+.city-field li:hover,.city-field li[aria-selected=true] {background:#24515b}
+.city-field small,.allocation p {color:#afbfc9}
+.city-controls {margin-top:23px;display:flex;gap:4px}
+.city-controls button,.stop-count button {background:#1c3745;color:#c5ece4;border-radius:10px;width:35px;height:37px}
+.city-controls button:disabled,.allocation button:disabled {opacity:.35}
+.city-controls button:hover:not(:disabled),.stop-count button:hover:not(:disabled) {background:#306367}
+.add-city {border-radius:14px;border:1px dashed #4e887e;color:#9eedda;padding:12px;background:#14323780;font-size:14px;font-weight:600}
+.add-city:hover {background:#163a40}
+.allocation {padding:18px;border-radius:14px;border:1px solid #28424b;color:white}
+.allocation p {font-size:14px;margin:8px 0}
+.stop-count {justify-content:flex-end;border-top:1px solid #ffffff16;margin-top:10px;padding-top:10px}
+.stop-count strong {margin-right:auto;overflow-wrap:anywhere}
+.stop-count span {width:32px;text-align:center}
+
+/* Per-leg timetable & city guide */
+.route-guide {padding:clamp(14px,2.5vw,26px);background:#0b202d;color:#ebf1f3;border:1px solid #24434e;border-radius:22px;overflow-wrap:anywhere}
+.route-guide small {letter-spacing:.1em;text-transform:uppercase;color:#ffcd9e;font-size:11px}
+.leg-tabs,.badges {display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.leg-tabs button {padding:9px 16px;border-radius:30px;border:1px solid #375663;color:#c5dbe3;font-size:14px}
+.leg-tabs button[aria-pressed=true],.mode-box form button {color:#10353b;background:#92e6cf;font-weight:600}
+.leg-head {padding:22px;border-radius:16px;margin:18px 0;background:#153947 linear-gradient(100deg,#153947,#155453) center 48%/cover}
+.route-guide input[type=time] {color-scheme:dark}
+.route-guide .leg-head h3 {font:normal clamp(26px,3vw,39px)/1.1 Georgia,serif;color:#fff8eb;letter-spacing:-.04em;margin:6px 0}
+.route-guide p {margin:8px 0;line-height:1.55;color:#afc4cf;font-size:14px}
+.route-guide .leg-head p,.route-guide .leg-head a {color:#fff}
+.route-guide .leg-advice {color:#9de5d4}
+.route-guide .caution {color:#ffce99}
+.mode-box {padding:18px 0;border-top:1px solid #ffffff20;margin-top:16px}
+.route-guide h4 {font-size:17px;font-weight:600;line-height:1.35}
+.mode-box h4 {text-transform:capitalize}
+.mode-box a,.mode-box summary,.place-link,.badges button {font-size:13px}
+.mode-box summary {cursor:pointer;color:#aad6e7;margin-top:14px}
+.service-grid,.place-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px;margin-top:12px}
+.service,.place-grid section {background:#132e3b;border:1px solid #ffffff10;border-radius:14px;padding:16px;min-width:0}
+.service .guide-row {font-size:15px;font-variant-numeric:tabular-nums}
+.service .guide-row span {color:#ffc89e}
+.service p {font-size:13px}
+.badges:empty {display:none}
+.badges span {padding:4px 8px;font-size:11px;border-radius:7px;background:#214b48;color:#abf3d9}
+.badges button {color:#ffb295}
+.mode-box form {margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.mode-box form label {flex:1 1 118px;font-size:12px;min-width:0}
+.mode-box form label:first-child {flex-grow:2}
+.mode-box input {margin-top:5px;display:block;font-size:14px}
+.mode-box form button {padding:12px;border-radius:10px}
+.route-guide .place-link {display:block;border-top:1px solid #ffffff16;padding:9px 0}
+.route-guide a:hover {text-decoration:underline}
+@media(max-width:1120px){.destinations {grid-template-columns:repeat(3,minmax(0,1fr))}.destinations a {min-height:145px}}
+@media(max-width:640px){
+ .destinations {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .destinations strong {font-size:19px}
+ .route-field {gap:6px}
+ .city-controls {gap:2px}
+ .city-controls button {width:28px}
+ .city-field input {padding:12px 8px}
+ .leg-head {padding:16px}
+ .leg-head p {text-shadow:0 1px 5px #061322}
+}

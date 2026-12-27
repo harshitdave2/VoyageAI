@@ -10,6 +10,7 @@
 
 "use client";
 
+import {destinations} from "@/lib/route";
 import { cn } from "@/lib/utils/cn";
 import type { TripResponse } from "@/lib/types";
 
@@ -136,7 +137,7 @@ export function TripSummaryCard({ trip }: TripSummaryCardProps) {
             <SummaryRow
               icon="🛬"
               label="Destination"
-              value={trip.destination_city}
+              value={destinations(trip)}
             />
             <SummaryRow
               icon="📅"

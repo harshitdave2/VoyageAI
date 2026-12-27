@@ -48,6 +48,22 @@ with httpx.Client(base_url="http://127.0.0.1:8000/api/v1/", timeout=90, trust_en
     check(client.put(path, json=book), 409)
     assert check(client.get(path)).json()["book"] == saved_book
     check(client.put(path, json={**saved_book, "memories":[dict(day=4, text="Invalid")]}), 422)
+    journey = dict(payload, origin_city="Jaipur", destination_city="Goa",
+                   additional_destinations=["Mumbai","Bengaluru"], preferred_departure="10:00",
+                   stop_days=[2, 2, 2], num_days=6, total_budget=85000,
+                   preferences={"transport_modes":["train","flight"]})
+    check(client.post("trips", json={**journey, "num_days":2}), 422)
+    multi = check(client.post("trips", json=journey), 201).json()["trip_id"]
+    multi_path = "trips/" + multi
+    check(client.put(multi_path, json={"stop_days":[1, 2, 2]}), 422)
+    stream = check(client.post("generate", json={"trip_id":multi}))
+    done = [json.loads(line[6:]) for line in stream.iter_lines() if line.startswith("data: ")][-1]
+    assert done["type"] == "done", done
+    route = check(client.get(multi_path)).json()
+    assert [leg["origin"] for leg in route["legs"]] == ["Jaipur","Goa","Mumbai"]
+    assert route["legs"][1]["options"] and route["preferred_departure"] == "10:00"
+    plans = check(client.get("itinerary/"+done["itinerary_id"])).json()["day_plans"]
+    assert [day["title"].split(" · ")[0] for day in plans] == ["Goa"]*2+["Mumbai"]*2+["Bengaluru"]*2
     other = check(client.post("auth/register", json={**credentials, "email": f"other-{uuid.uuid4().hex}@example.com", "full_name": "Other"}), 201)
     client.headers["Authorization"] = "Bearer " + other.json()["access_token"]
     check(client.get("itinerary/" + saved["itinerary_id"]), 403)

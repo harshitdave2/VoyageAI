@@ -21,6 +21,7 @@
  */
 
 "use client";
+import {RouteGuide} from "@/components/itinerary/RouteGuide";
 import Link from "next/link";
 
 import { tripService } from "@/services/trip.service";
@@ -81,10 +82,10 @@ export default function ItineraryPage() {
     setProblem("");
     try {
       // Keep the original itinerary available if the new generation fails.
-      const { origin_city, destination_city, departure_date, return_date,
+      const { origin_city, destination_city, additional_destinations, stop_days, preferred_departure, departure_date, return_date,
         num_days, total_budget, currency, num_travelers, preferences } = trip;
       const copy = await tripService.createTrip({
-        origin_city, destination_city, departure_date, return_date,
+        origin_city, destination_city, additional_destinations, stop_days, preferred_departure, departure_date, return_date,
         num_days, total_budget, currency, num_travelers, preferences,
       });
       router.push(buildGeneratePath(copy.trip_id));
@@ -173,6 +174,7 @@ export default function ItineraryPage() {
       <Link className="compass-link" href={`/trips/${tripId}/companion`}>Open trip companion · Days, maps, expenses & journal ↗</Link>
         <TripStats trip={trip} itinerary={itinerary} />
 
+        <RouteGuide trip={trip} />
         {/* Main grid: sidebar + day cards */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
 
@@ -181,7 +183,7 @@ export default function ItineraryPage() {
             <TripTimeline dayPlans={itinerary.day_plans} />
 
             {/* Outbound transport */}
-            {itinerary.outbound_transport && (
+            {!trip.legs?.length && itinerary.outbound_transport && (
               <section aria-label="Outbound journey">
                 <h2 className="mb-3 px-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
                   Outbound Journey

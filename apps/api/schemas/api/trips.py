@@ -86,6 +86,10 @@ class UpdateTripRequest(APIBaseModel):
         default=None, min_length=2, max_length=100
     )
 
+    additional_destinations: list[str] | None = Field(default=None, max_length=9)
+    stop_days: list[int] | None = Field(default=None, max_length=10)
+    preferred_departure: str | None = None
+
     # Dates
     departure_date: Optional[date] = None
     return_date: Optional[date] = None

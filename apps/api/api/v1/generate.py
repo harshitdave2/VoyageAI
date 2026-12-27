@@ -40,6 +40,7 @@ from schemas.enums import TripStatus
 from services.ai.prompts.registry import create_default_registry
 from services.ai.prompts.renderer import PromptRenderer
 from services.ai.provider.base import LLMProvider
+from services.ai.provider.route_samples import route_samples
 from services.ai.provider.dev_responses import build_pipeline_responses
 from services.ai.provider.mock import MockLLMProvider
 from services.generation.orchestrator import GenerationOrchestrator
@@ -57,13 +58,13 @@ class GenerationConflictError(AppException):
     default_code = "GENERATION_CONFLICT"
 
 
-def _get_llm_provider(num_days: int, destination: str) -> LLMProvider:
+def _get_llm_provider(num_days: int, destination: str, trip=None) -> LLMProvider:
     """Use samples only outside production and only when no key is configured."""
     if settings.openai_api_key.strip():
         return OpenAIProvider.from_settings()
     if settings.is_production:
         raise HTTPException(status_code=503, detail="Itinerary generation is not configured.")
-    responses = build_pipeline_responses(num_days=num_days, destination=destination)
+    responses = route_samples(trip) if trip is not None else build_pipeline_responses(num_days=num_days, destination=destination)
     return MockLLMProvider(responses=responses)
 
 
@@ -125,6 +126,7 @@ async def generate_itinerary(
     provider = _get_llm_provider(
         num_days=trip.num_days,
         destination=trip.destination_city,
+        trip=trip,
     )
     renderer = PromptRenderer()
     registry = create_default_registry()

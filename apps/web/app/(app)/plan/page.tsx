@@ -39,19 +39,19 @@ const FEATURES = [
   {
     icon: "✈️",
     title: "Smart Routing",
-    description: "AI picks the fastest and most scenic route between your stops.",
+    description: "Add stops in order. Compare travel times and departure options for each leg.",
     accent: "brand" as const,
   },
   {
     icon: "🏨",
     title: "Curated Hotels",
-    description: "Handpicked stays across all budgets — from boutique to budget.",
+    description: "See suggested areas, room types and a nightly budget for your group.",
     accent: "accent" as const,
   },
   {
     icon: "🍛",
     title: "Local Eats",
-    description: "Street food, local gems, and dining experiences you'll remember.",
+    description: "Explore restaurant ideas and check menus for your dietary needs.",
     accent: "success" as const,
   },
   {
@@ -205,7 +205,7 @@ function StepTip({ currentStep }: { currentStep: number }) {
     0: {
       emoji: "🗺️",
       title: "City names",
-      body: "Enter city names in full (e.g. 'Mumbai', not 'BOM'). AI handles route optimisation automatically.",
+      body: "Type a city or state to see suggestions. Use the arrows to change the order and add your home city last for a round trip.",
     },
     1: {
       emoji: "📅",

@@ -109,6 +109,8 @@ interface WizardStep5PreferencesProps {
 export function WizardStep5Preferences({ fieldErrors = {} }: WizardStep5PreferencesProps) {
   const prefs = useWizardStore((s) => s.preferences);
   const toggleTransportMode = useWizardStore((s) => s.toggleTransportMode);
+  const preferred = useWizardStore(s=>s.preferred_departure);
+  const setPreferred = useWizardStore(s=>s.setPreferredDeparture);
   const setInterests = useWizardStore((s) => s.setInterests);
   const setDietary = useWizardStore((s) => s.setDietary);
   const setPace = useWizardStore((s) => s.setPace);
@@ -195,6 +197,9 @@ export function WizardStep5Preferences({ fieldErrors = {} }: WizardStep5Preferen
             />
           ))}
         </div>
+        <label className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-200">Preferred departure time (IST)
+        <input type="time" className="rounded-xl bg-surface-800 p-3" value={preferred} onChange={e=>setPreferred(e.target.value || "08:00")}/></label>
+        <p className="text-xs text-slate-400">Compare the quickest option with the closest departure on each leg.</p>
         {transportError && (
           <p role="alert" className="text-xs text-danger-400">{transportError}</p>
         )}

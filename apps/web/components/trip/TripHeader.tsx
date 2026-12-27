@@ -1,3 +1,4 @@
+import {destinations} from "@/lib/route";
 import { TripStatusBadge } from "./TripStatusBadge";
 import type { TripResponse } from "@/lib/types";
 
@@ -19,7 +20,7 @@ export function TripHeader({ trip }: TripHeaderProps) {
       <div>
         <div className="flex items-center gap-3 mb-2">
           <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Trip to {trip.destination_city}
+            Trip to {destinations(trip)}
           </h1>
           <TripStatusBadge status={trip.status} />
         </div>

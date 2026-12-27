@@ -62,6 +62,15 @@ class TripRequest(APIBaseModel):
         Field(min_length=2, max_length=100, description="Destination city name."),
     ]
 
+    additional_destinations: list[Annotated[str, Field(min_length=2, max_length=100)]] = Field(default_factory=list, max_length=9)
+    stop_days: list[Annotated[int, Field(ge=1, le=MAX_TRIP_DAYS)]] = Field(default_factory=list, max_length=10)
+    preferred_departure: str = Field(default="08:00", pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")
+
+    @field_validator("additional_destinations")
+    @classmethod
+    def normalize_stops(cls, cities: list[str]) -> list[str]:
+        return [city.title() for city in cities]
+
     # --- Dates ---
     departure_date: date = Field(
         description="Date of departure. Cannot be in the past."
@@ -105,7 +114,7 @@ class TripRequest(APIBaseModel):
     @field_validator("origin_city", "destination_city", mode="before")
     @classmethod
     def normalise_city_name(cls, v: str) -> str:
-        return v.strip().title()
+        return v.strip().title() if isinstance(v, str) else v
 
     @field_validator("currency")
     @classmethod
@@ -167,6 +176,15 @@ class TripRequest(APIBaseModel):
                     f"allowed {MAX_TRIP_DAYS} days."
                 )
 
+        cities = [self.origin_city, self.destination_city, *self.additional_destinations]
+        from services.route_plan import city_key
+        if any(city_key(x) == city_key(y) for x, y in zip(cities, cities[1:])):
+            raise ValueError("Consecutive cities cannot be the same.")
+        count = len(cities) - 1
+        if self.num_days < count:
+            raise ValueError("Allow at least one day per destination.")
+        if self.stop_days and (len(self.stop_days) != count or sum(self.stop_days) != self.num_days):
+            raise ValueError("Allocate all trip days across the destinations.")
         return self
 
     @model_validator(mode="after")
@@ -207,6 +225,7 @@ class TripSummary(APIBaseModel):
     id: UUID
     origin_city: str
     destination_city: str
+    additional_destinations: list[str] = Field(default_factory=list)
     departure_date: date
     num_days: int
     total_budget: PositiveMoney
@@ -225,6 +244,9 @@ class TripResponse(TripSummary):
 
     return_date: Optional[date] = None
     preferences: TravelerPreferences
+    stop_days: list[int] = Field(default_factory=list)
+    preferred_departure: str = "08:00"
+    legs: list[dict] = Field(default_factory=list)
     itinerary_id: Optional[UUID] = None
     is_public: bool = False
     updated_at: datetime

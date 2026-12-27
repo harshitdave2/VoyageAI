@@ -7,6 +7,7 @@
  * Pure presentational — all state flows in via props.
  */
 
+import {destinations} from "@/lib/route";
 import type { TripDetailResponse, ItineraryDetailResponse } from "@/lib/types";
 import { TripStatus } from "@/lib/types";
 
@@ -88,13 +89,13 @@ export function TripHero({ trip, itinerary, onRegenerate, onExport, onShare }: T
         <p className="mb-2 text-xs font-medium uppercase tracking-widest text-slate-500">
           {trip.origin_city}
           <span className="mx-2 text-slate-600">→</span>
-          {trip.destination_city}
+          {destinations(trip)}
         </p>
 
         {/* Main heading + status */}
         <div className="flex flex-wrap items-start gap-3">
           <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            {trip.destination_city}
+            {destinations(trip)}
             <span className="ml-2 text-gradient"> Itinerary</span>
           </h1>
           <StatusBadge status={trip.status} />

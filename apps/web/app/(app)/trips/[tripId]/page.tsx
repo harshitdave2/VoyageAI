@@ -67,8 +67,10 @@ export default function TripOverviewPage() {
       created_at: _created_at,
       updated_at: _updated_at,
       is_public: _is_public,
+      itinerary_id: _itinerary,
+      legs: _legs,
       ...tripRequest
-    } = trip as any;
+    } = trip;
 
     await createTrip.mutateAsync(tripRequest, {
       onSuccess: (newTrip) => {

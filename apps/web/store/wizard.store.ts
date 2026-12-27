@@ -85,6 +85,9 @@ export interface WizardState {
   // Step 1 — Route
   origin_city: string;
   destination_city: string;
+  additional_destinations: string[];
+  stop_days: number[];
+  preferred_departure: string;
 
   // Step 2 — Dates
   departure_date: string | null;   // ISO date "YYYY-MM-DD"
@@ -117,7 +120,9 @@ export interface WizardActions {
   completeStep: (step: number) => void;
 
   // Route
-  setRoute: (origin: string, destination: string) => void;
+  setRoute: (origin: string, destination: string, extra?: string[]) => void;
+  setStopDays: (days:number[]) => void;
+  setPreferredDeparture: (value:string) => void;
 
   // Dates
   setDates: (data: {
@@ -168,6 +173,9 @@ const initialState: WizardState = {
   completedSteps: [],
   origin_city: "",
   destination_city: "",
+  additional_destinations: [],
+  stop_days: [],
+  preferred_departure: "08:00",
   departure_date: null,
   return_date: null,
   num_days: null,
@@ -216,8 +224,11 @@ export const useWizardStore = create<WizardState & WizardActions>()(
       },
 
       // ── Route ─────────────────────────────────────────────────────────
-      setRoute: (origin, destination) =>
-        set({ origin_city: origin, destination_city: destination }),
+      setRoute: (origin, destination, extra = []) =>
+        set(s => ({ origin_city: origin, destination_city: destination, additional_destinations: extra,
+          stop_days: s.additional_destinations.length === extra.length ? s.stop_days : [] })),
+      setStopDays: stop_days => set({stop_days}),
+      setPreferredDeparture: preferred_departure => set({preferred_departure}),
 
       // ── Dates ─────────────────────────────────────────────────────────
       setDates: ({ departure_date, return_date, num_days }) =>
@@ -277,6 +288,9 @@ export const useWizardStore = create<WizardState & WizardActions>()(
         completedSteps:   state.completedSteps,
         origin_city:      state.origin_city,
         destination_city: state.destination_city,
+        additional_destinations: state.additional_destinations,
+        stop_days: state.stop_days,
+        preferred_departure: state.preferred_departure,
         departure_date:   state.departure_date,
         return_date:      state.return_date,
         num_days:         state.num_days,

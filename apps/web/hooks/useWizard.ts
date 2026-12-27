@@ -35,6 +35,9 @@ export interface UseWizardReturn {
   completedSteps: number[];
   origin_city: string;
   destination_city: string;
+  additional_destinations?: string[];
+  stop_days?: number[];
+  preferred_departure?: string;
   departure_date: string | null;
   return_date: string | null;
   num_days: number | null;
@@ -102,6 +105,9 @@ export function useWizard(): UseWizardReturn {
   const currentStep = useWizardStore(s => s.currentStep);
   const completedSteps = useWizardStore(s => s.completedSteps);
   const origin_city = useWizardStore(s => s.origin_city);
+  const additional_destinations = useWizardStore(s => s.additional_destinations);
+  const stop_days = useWizardStore(s => s.stop_days);
+  const preferred_departure = useWizardStore(s => s.preferred_departure);
   const destination_city = useWizardStore(s => s.destination_city);
   const departure_date = useWizardStore(s => s.departure_date);
   const return_date = useWizardStore(s => s.return_date);
@@ -194,6 +200,7 @@ export function useWizard(): UseWizardReturn {
     completedSteps,
     origin_city,
     destination_city,
+    additional_destinations, stop_days, preferred_departure,
     departure_date,
     return_date,
     num_days,

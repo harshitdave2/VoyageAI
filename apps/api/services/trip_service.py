@@ -19,6 +19,8 @@ from typing import Optional
 from uuid import UUID
 
 import structlog
+from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.exceptions import (
@@ -205,9 +207,18 @@ class TripService:
                 update_fields[field] = value
 
         if isinstance(trip.raw_request, dict):
-            update_fields["raw_request"] = {
-                **trip.raw_request, **data.model_dump(mode="json", exclude_none=True),
-            }
+            merged = {**trip.raw_request, **data.model_dump(mode="json", exclude_none=True)}
+            if {"additional_destinations", "stop_days", "preferred_departure"}.intersection(merged):
+                if data.stop_days is None and data.additional_destinations is not None:
+                    merged["stop_days"] = []
+                try:
+                    checked = CreateTripRequest.model_validate(merged)
+                except ValidationError as exc:
+                    raise HTTPException(422, exc.errors()[0]["msg"]) from exc
+                merged = checked.model_dump(mode="json")
+                update_fields.update(origin_city=checked.origin_city, destination_city=checked.destination_city,
+                                     num_days=checked.num_days)
+            update_fields["raw_request"] = merged
         if update_fields:
             trip = await self.trip_repo.update(trip, **update_fields)
 

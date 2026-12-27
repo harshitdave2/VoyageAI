@@ -30,6 +30,7 @@ from schemas.api.trips import (
 from schemas.enums import TripStatus
 from schemas.preferences import TravelerPreferences
 from schemas.trip import TripSummary, TripResponse
+from services.route_plan import route_plan, snapshot
 from services.trip_service import TripListParams, TripService
 
 logger = structlog.get_logger(__name__)
@@ -43,6 +44,7 @@ def _to_trip_summary(trip: Trip) -> TripSummary:
         id=trip.id,
         origin_city=trip.origin_city,
         destination_city=trip.destination_city,
+        additional_destinations=snapshot(trip).get("additional_destinations", []),
         departure_date=trip.departure_date,
         num_days=trip.num_days,
         total_budget=trip.total_budget,
@@ -81,6 +83,7 @@ def _to_trip_response(trip: Trip) -> TripDetailResponse:
         id=trip.id,
         origin_city=trip.origin_city,
         destination_city=trip.destination_city,
+        additional_destinations=snapshot(trip).get("additional_destinations", []),
         departure_date=trip.departure_date,
         return_date=trip.return_date,
         num_days=trip.num_days,
@@ -91,6 +94,9 @@ def _to_trip_response(trip: Trip) -> TripDetailResponse:
         share_token=trip.share_token,
         created_at=trip.created_at,
         preferences=preferences,
+        stop_days=snapshot(trip).get("stop_days", []),
+        preferred_departure=snapshot(trip).get("preferred_departure", "08:00"),
+        legs=route_plan(trip),
         is_public=trip.is_public,
         updated_at=trip.updated_at,
     )

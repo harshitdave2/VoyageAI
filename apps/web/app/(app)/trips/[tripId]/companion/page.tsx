@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
+import {RouteGuide} from "@/components/itinerary/RouteGuide";
+import {destinations} from "@/lib/route";
 import Link from "next/link";
 import { apiGet, apiPut } from "@/lib/api";
 import type { TripResponse, ItineraryDetailResponse } from "@/lib/types";
@@ -95,8 +97,11 @@ function Notebook({ id }: { id: string }) {
         {error && <Link href="/dashboard">My trips</Link>}
       </p>
     );
-  const { book: b, trip: t, days, places, hotels, routes } = data;
-  const city = t.destination_city;
+  const { book: b, trip: t, days, hotels, routes } = data;
+  const leg = t.legs?.find(l=>l.start<=day && day<l.start+l.days);
+  const multi = (t.legs?.length??0)>1;
+  const city = leg?.city ?? t.destination_city;
+  const places = multi ? (leg?.sights ?? []).map(name=>({name,minutes:90,price:0,detail:"Suggested visit"})) : data.places;
   const base = originals(days);
   const stops = schedule(base, b.changes);
   const current = stops.filter((s) => s.day === day);
@@ -190,7 +195,7 @@ function Notebook({ id }: { id: string }) {
         <small>VOYAGE / TRIP COMPANION</small>
         <h1>{city}</h1>
         <p>
-          {t.origin_city} → {city} · {t.num_days} days · {t.num_travelers}{" "}
+          {t.origin_city} → {destinations(t)} · {t.num_days} days · {t.num_travelers}{" "}
           travellers
         </p>
         {t.itinerary_id && (
@@ -243,7 +248,7 @@ function Notebook({ id }: { id: string }) {
           >
             {numbers(t.num_days).map((n) => (
               <option value={n} key={n}>
-                Day {n}
+                Day {n}{multi ? " · "+ t.legs?.find(l=>l.start<=n&&n<l.start+l.days)?.city : ""}
               </option>
             ))}
           </select>{" "}
@@ -279,6 +284,7 @@ function Notebook({ id }: { id: string }) {
                 ))}
               </div>
             </div>
+            {multi ? <RouteGuide trip={t} activeDay={day} /> : <>
             <section className="panel">
               <small>SHORTLIST ESTIMATE</small>
               <h2>
@@ -341,6 +347,7 @@ function Notebook({ id }: { id: string }) {
                 </section>
               ))}
             </div>
+            </>}
           </>
         )}
         {tab === 1 && (
@@ -367,7 +374,7 @@ function Notebook({ id }: { id: string }) {
                 </a>
               )}
             </section>
-            <LocalGuide city={city} />
+            <LocalGuide key={city} city={city} />
           </>
         )}
         {tab === 2 && (
@@ -574,7 +581,7 @@ function Notebook({ id }: { id: string }) {
             </section>
             <section className="panel">
               <h3>Discover {city}</h3>
-              <p>Catalogue suggestions · Entry estimate for your group</p>
+              <p>{multi?"Allow 90 minutes and check entry fees directly.":"Catalogue suggestions · Entry estimate for your group"}</p>
               {places.length === 0 && (
                 <a
                   href={maps("Things to do in " + city)}
@@ -611,7 +618,7 @@ function Notebook({ id }: { id: string }) {
                         )
                       }
                     >
-                      ＋ {cost(paise(place.price) * t.num_travelers)}
+                      ＋ {multi ? "Add" : cost(paise(place.price) * t.num_travelers)}
                     </button>
                   </div>
                 ))}

@@ -130,7 +130,9 @@ export function WizardStep6Review() {
       <ReviewSection title="Route" step={0} onEdit={wizard.goToStep}>
         <div className="flex flex-col gap-2">
           <Row label="From" value={wizard.origin_city || "—"} />
-          <Row label="To" value={wizard.destination_city || "—"} />
+          <Row label="To" value={[wizard.destination_city,...(wizard.additional_destinations??[])].join(" → ") || "—"} />
+          {!!wizard.stop_days?.length && <Row label="Days per stop" value={wizard.stop_days.join(" / ")} />}
+          <Row label="Leave around" value={(wizard.preferred_departure || "08:00")+" IST"} />
         </div>
       </ReviewSection>
 

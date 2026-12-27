@@ -48,6 +48,9 @@ interface WizardStep2DatesProps {
 }
 
 export function WizardStep2Dates({ fieldErrors = {} }: WizardStep2DatesProps) {
+  const cities = [useWizardStore(s=>s.destination_city), ...useWizardStore(s=>s.additional_destinations)];
+  const savedDays = useWizardStore(s=>s.stop_days);
+  const setStopDays = useWizardStore(s=>s.setStopDays);
   const departure_date = useWizardStore((s) => s.departure_date);
   const return_date = useWizardStore((s) => s.return_date);
   const wizardNumDays = useWizardStore((s) => s.num_days);
@@ -91,6 +94,8 @@ export function WizardStep2Dates({ fieldErrors = {} }: WizardStep2DatesProps) {
     if (!ret && (!days || days < 1 || days > WIZARD_CONSTANTS.MAX_TRIP_DAYS)) {
       errs.num_days = `Trip must be between 1 and ${WIZARD_CONSTANTS.MAX_TRIP_DAYS} days`;
     }
+    if (days < cities.length) errs.num_days = "Allow at least one day per destination.";
+    if (days > WIZARD_CONSTANTS.MAX_TRIP_DAYS) errs.num_days = "Shorten your trip to " + WIZARD_CONSTANTS.MAX_TRIP_DAYS + " days or less.";
     return errs;
   }
 
@@ -138,6 +143,7 @@ export function WizardStep2Dates({ fieldErrors = {} }: WizardStep2DatesProps) {
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
     syncStore(departure, returnDate, computedDays);
+    setStopDays(cities.length>1 ? split : []);
     completeStep(1);
     nextStep();
   }
@@ -145,6 +151,16 @@ export function WizardStep2Dates({ fieldErrors = {} }: WizardStep2DatesProps) {
   const hasReturnDate = returnDate.length > 0;
   const computedDuration = departure && returnDate ? computeNumDays(departure, returnDate) : numDays;
 
+  const split = savedDays.length === cities.length && savedDays.reduce((sum,n)=>sum+n,0)===computedDuration
+    ? savedDays : cities.map((_,i)=>Math.floor(computedDuration/cities.length)+Number(i<computedDuration%cities.length));
+  function move(i:number,change:number){
+    const next = split.slice();
+    const j = next.findIndex((d,k)=>k!==i && (change<0 || d>1));
+    if(j<0 || next[i]+change<1) return;
+    next[i]+=change;
+    next[j]-=change;
+    setStopDays(next);
+  }
   return (
     <div className="flex flex-col gap-8">
       {/* Header */}
@@ -246,6 +262,15 @@ export function WizardStep2Dates({ fieldErrors = {} }: WizardStep2DatesProps) {
         />
       )}
 
+      {hasReturnDate && errors.num_days && <p role="alert" className="text-amber-300">{errors.num_days}</p>}
+      {cities.length>1 && computedDuration>=cities.length && <section className="allocation">
+        <h3>Days at each stop</h3>
+        <p>Travel time counts toward each stop. Move a day between cities or <button onClick={()=>setStopDays([])}>split evenly</button>.</p>
+        {cities.map((city,i)=><div className="stop-count" key={i}><strong>{city}</strong>
+        <button aria-label={"Remove a day from "+city} disabled={split[i]<=1} onClick={()=>move(i,-1)}>−</button>
+        <span>{split[i]}d</span>
+        <button aria-label={"Add a day to "+city} disabled={split[i]>=computedDuration-cities.length+1} onClick={()=>move(i,1)}>+</button></div>)}
+      </section>}
       {/* Navigation */}
       <div className="flex items-center justify-between">
         <button

@@ -27,6 +27,7 @@
 
 "use client";
 
+import {destinations} from "@/lib/route";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useGeneration } from "@/hooks/useGeneration";
@@ -237,7 +238,7 @@ export default function TripGeneratePage() {
 
   // ── Derived display values ───────────────────────────────────────────────
   const tripTitle = trip?.destination_city
-    ? `Trip to ${trip.destination_city}`
+    ? `Trip to ${destinations(trip)}`
     : "Generating Your Itinerary";
 
   const isLoadingState = state === "idle" || state === "starting";
@@ -266,7 +267,7 @@ export default function TripGeneratePage() {
       <div className="animate-fade-in space-y-6">
         <GenerationHeader
           tripTitle={tripTitle}
-          destination={trip?.destination_city}
+          destination={trip?destinations(trip):undefined}
           numDays={trip?.num_days}
           state={state}
           isActive={false}
@@ -289,7 +290,7 @@ export default function TripGeneratePage() {
       <div className="animate-fade-in space-y-6">
         <GenerationHeader
           tripTitle={tripTitle}
-          destination={trip?.destination_city}
+          destination={trip?destinations(trip):undefined}
           numDays={trip?.num_days}
           state={state}
           isActive={false}
@@ -323,7 +324,7 @@ export default function TripGeneratePage() {
         {/* Header */}
         <GenerationHeader
           tripTitle={tripTitle}
-          destination={trip?.destination_city}
+          destination={trip?destinations(trip):undefined}
           numDays={trip?.num_days}
           state={state}
           isActive={isActive}

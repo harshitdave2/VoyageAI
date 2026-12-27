@@ -139,6 +139,9 @@ class PlanningContextBuilder:
             trip, preferences, budget_allocation
         )
 
+        from services.route_plan import route_plan, snapshot
+
+        legs = route_plan(trip) if snapshot(trip) else []
         # 7. Assemble PlanningContext
         context = PlanningContext(
             trip_id=str(trip.id),
@@ -149,6 +152,7 @@ class PlanningContextBuilder:
             num_travelers=trip.num_travelers,
             constraint_set=constraint_set,
             context_version="1.0",
+            metadata={"route": legs},
             budget_allocation=budget_allocation,
             transport_recommendation=transport_recommendation,
             attraction_discovery_result=attraction_result,

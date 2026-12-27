@@ -26,7 +26,7 @@ export type {
   ScoringMetadata,
 } from "./recommendations";
 export type { SeatClassOption, TransportDecision, TransportOption } from "./transport";
-export type { TripRequest, TripResponse, TripSummary } from "./trip";
+export type { TripRequest, TripResponse, TripSummary, TravelOption, JourneyLeg } from "./trip";
 export type {
   DayActivity,
   DayPlan,

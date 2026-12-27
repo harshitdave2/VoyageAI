@@ -114,11 +114,20 @@ export function offline(j: Journey) {
   const { trip: t, book: b } = j;
   const stops = schedule(originals(j.days), b.changes);
   return [
-    t.origin_city + " → " + t.destination_city,
+    [t.origin_city, t.destination_city, ...(t.additional_destinations ?? [])].join(" → "),
     t.departure_date + " • " + t.num_days + " days",
     "Estimates only. Verify opening times, fares and availability.",
     "Shortlist: " + [b.route, b.hotel].filter(Boolean).join(" · "),
     "Packed: " + b.packed.join(", "),
+    ...(t.legs ?? []).flatMap(leg => [
+      "",
+      leg.date+" · "+leg.origin+" → "+leg.city,
+      ...(leg.km==null?[]:[leg.km+" km straight line"]),
+      ...leg.options.map(o=>o.departure+" IST · "+o.name+" · "+o.duration+" min"),
+      leg.room+" · "+leg.area+" · "+leg.hotels.join(" / "),
+      "Dining · "+leg.food.join(" / "),
+      leg.tip
+    ]),
     ...Array.from({ length: t.num_days }, (_, i) => [
       "",
       "DAY " + (i + 1),

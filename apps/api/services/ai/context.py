@@ -138,6 +138,7 @@ class PlanningContext:
             "trip_id": self.trip_id or "",
             "origin_city": self.origin_city,
             "destination_city": self.destination_city,
+            "route": self.metadata.get("route", []),
             "departure_date": self.departure_date.isoformat(),
             "num_days": self.num_days,
             "num_travelers": self.num_travelers,

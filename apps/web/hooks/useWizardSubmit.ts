@@ -21,6 +21,7 @@
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useWizard } from "./useWizard";
+import { cityName, needsCity } from "@/lib/route";
 import type { TravelerPreferences } from "@/lib/types";
 import { isApiError } from "@/lib/api";
 
@@ -58,6 +59,9 @@ function buildTripPayload(wizard: ReturnType<typeof useWizard>) {
   return {
     origin_city: wizard.origin_city.trim(),
     destination_city: wizard.destination_city.trim(),
+    additional_destinations: wizard.additional_destinations?.map(c=>c.trim()),
+    stop_days: wizard.stop_days,
+    preferred_departure: wizard.preferred_departure,
     departure_date: wizard.departure_date as string, // validated
     return_date: wizard.return_date,
     num_days: wizard.num_days as number, // validated
@@ -94,6 +98,12 @@ export function validateWizardState(wizard: ReturnType<typeof useWizard>): {
   };
 
   // ── Step 0 — Route ──────────────────────────────────────────────────
+  const extra = wizard.additional_destinations ?? [];
+  const route = [wizard.origin_city, wizard.destination_city, ...extra];
+  if (route.some((city, i) => needsCity(city) || (i > 0 && cityName(city) === cityName(route[i - 1])) || (i > 1 && city.trim().length < 2)))
+    mark(0, "additional_destinations", "Enter a different city for each consecutive stop");
+  if (extra.length && ((wizard.num_days??0)<extra.length+1 || (wizard.stop_days?.length && (wizard.stop_days.length!==extra.length+1 || wizard.stop_days.reduce((sum,n)=>sum+n,0)!==wizard.num_days))))
+    mark(1,"num_days","Allocate at least one day to every stop");
   if (!wizard.origin_city.trim()) {
     mark(0, "origin_city", "Origin city is required");
   }
@@ -178,6 +188,7 @@ export function validateWizardState(wizard: ReturnType<typeof useWizard>): {
 const FIELD_STEP_MAP: Record<string, WizardStepIndex> = {
   origin_city: 0,
   destination_city: 0,
+  additional_destinations: 0, stop_days: 1, preferred_departure: 4,
   departure_date: 1,
   return_date: 1,
   num_days: 1,
@@ -251,6 +262,7 @@ export function useWizardSubmit(): UseWizardSubmitReturn {
       const tripResponse: CreateTripResponse = await createTripMutation(payload);
 
       const tripId = tripResponse.trip_id;
+      wizard.reset();
       wizard.setCreatedTripId(tripId);
 
       // 3. Navigate to the streaming view.

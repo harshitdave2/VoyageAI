@@ -1,3 +1,4 @@
+import {destinations,landmarks} from "@/lib/route";
 import Link from "next/link";
 import { Card } from "@/components/common/Card";
 import { buildTripPath } from "@/routes";
@@ -59,11 +60,11 @@ export function TripCard({ trip }: TripCardProps) {
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all hover:shadow-lg hover:ring-1 hover:ring-brand-500/20 group">
       <div className="p-5 flex-1 flex flex-col">
-        <div className="trip-strip" aria-hidden="true" />
+        <div className="trip-strip" style={landmarks.some(([city])=>city===trip.destination_city)?{backgroundImage:"url(/cities/"+trip.destination_city.toLowerCase()+".webp)"}:undefined} aria-hidden="true" />
         <div className="flex justify-between items-start mb-4 gap-4">
           <div>
-            <h3 className="text-lg font-bold text-slate-100 line-clamp-1 group-hover:text-brand-400 transition-colors">
-              {trip.destination_city}
+            <h3 className="text-lg font-bold text-slate-100 line-clamp-2 break-words group-hover:text-brand-400 transition-colors">
+              {destinations(trip)}
             </h3>
             <p className="text-sm text-slate-400">from {trip.origin_city}</p>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import {landmarks,destinations} from "@/lib/route";
 import Link from "next/link";
 import { ROUTES } from "@/routes";
 import { useTrips } from "@/hooks";
@@ -37,7 +38,7 @@ export default function DashboardPage() {
       const q = searchQuery.toLowerCase();
       result = result.filter(
         (trip) =>
-          trip.destination_city.toLowerCase().includes(q) ||
+          destinations(trip).toLowerCase().includes(q) ||
           trip.origin_city.toLowerCase().includes(q) ||
           trip.status.toLowerCase().includes(q),
       );
@@ -83,6 +84,15 @@ export default function DashboardPage() {
         </Link>
       </header>
       <DashboardStats trips={filteredTrips} />
+      <section className="discover">
+        <div className="guide-row"><h2>Explore India</h2><a href="/cities/credits.txt" target="_blank" rel="noreferrer">Photo credits ↗</a></div>
+        <div className="destinations">
+          {landmarks.map(([city,place])=><Link key={city} href={ROUTES.PLAN+"?city="+city} aria-label={"Plan a trip to "+city}>
+            <div style={{backgroundImage:"url(/cities/"+city.toLowerCase()+".webp)"}}/>
+            <span>{city}</span><strong>{place}</strong>
+          </Link>)}
+        </div>
+      </section>
       <div className="space-y-5">
         <SectionHeader
           title="Recent Trips"
